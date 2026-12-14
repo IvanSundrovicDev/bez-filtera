@@ -131,7 +131,7 @@ export function HomePage() {
       {!isSupabaseConfigured ? (
         <div className="border-b border-coral/20 bg-coral/10 px-4 py-2 text-center text-[11px] text-coral">
           Baza još nije povezana. Dodaj <code className="font-semibold">VITE_SUPABASE_URL</code> i{' '}
-          <code className="font-semibold">VITE_SUPABASE_ANON_KEY</code> u okruženje.
+          <code className="font-semibold">VITE_SUPABASE_PUBLISHABLE_KEY</code> u okruženje.
         </div>
       ) : null}
 

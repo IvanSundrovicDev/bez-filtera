@@ -48,14 +48,14 @@ npm install
 cp .env.example .env.local
 ```
 
-U `.env.local` upiši:
+U `.env.local` upiši vrijednosti iz **Connect → Framework: Vite**:
 
 ```dotenv
 VITE_SUPABASE_URL=https://tvoj-projekt.supabase.co
-VITE_SUPABASE_ANON_KEY=tvoj-anon-ili-publishable-kljuc
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_tvoj-kljuc
 ```
 
-> Supabase postupno uvodi `sb_publishable_...` ključeve. Stavi ga u `VITE_SUPABASE_ANON_KEY` — klijent ga prihvaća isto kao anon ključ.
+> Bitno je da varijable imaju prefiks `VITE_` (ne `NEXT_PUBLIC_`). Ako tvoj projekt još koristi stariji anon public ključ, stavi ga u `VITE_SUPABASE_ANON_KEY` — aplikacija prihvaća oba naziva.
 
 ### 3. Postavi bazu
 
@@ -99,7 +99,7 @@ Otvori `http://localhost:5173`. Za test s više igrača otvori više incognito p
    - publish: `dist`
 5. U **Site configuration → Environment variables** dodaj:
    - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` (ili `VITE_SUPABASE_ANON_KEY` ako koristiš stariji ključ)
 6. Pokreni deploy.
 
 SPA rute (`/soba/12345`) rade zahvaljujući `_redirects` i Netlify redirectu na `index.html`.
