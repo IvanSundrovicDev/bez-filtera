@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  BookOpen,
   DoorOpen,
   Globe,
   Hash,
@@ -25,7 +24,13 @@ import { CreateGameModal } from '../components/home/CreateGameModal'
 import { HeroArt } from '../components/home/HeroArt'
 import { JoinGameModal } from '../components/home/JoinGameModal'
 import { NameGate } from '../components/home/NameGate'
-import { PACKS } from '../data/packs'
+import { renderCardText } from '../components/CardText'
+import {
+  SAMPLE_BLANK,
+  SAMPLE_BLANK_ANSWER,
+  SAMPLE_DIRECT,
+  SAMPLE_DIRECT_ANSWER,
+} from '../data/samples'
 import { getName, getLastRoom, setName as saveName } from '../lib/storage'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { PlayerSession } from '../lib/types'
@@ -34,7 +39,7 @@ const STEPS = [
   {
     icon: DoorOpen,
     title: 'Otvori sobu',
-    text: 'Odaberi broj rundi, vrijeme za odgovor i pakete pitanja.',
+    text: 'Odaberi broj rundi i vrijeme za odgovor. Špil je jedan — sve karte se miješaju.',
     accent: 'text-lime',
   },
   {
@@ -60,10 +65,11 @@ const STEPS = [
 const CURRENT_YEAR = new Date().getFullYear()
 
 const MARQUEE = [
-  '1000 pitanja',
-  'humor bez cenzure',
+  '1000 crnih karata',
+  '500 nadopuna',
+  '500 pitanja',
+  '18+ humor',
   'sudac bira',
-  '10 paketa',
   '3–12 igrača',
   'privatne sobe',
   'bez filtera',
@@ -145,8 +151,8 @@ export function HomePage() {
             <a href="#kako" className="transition hover:text-paper">
               Kako igra radi
             </a>
-            <a href="#paketi" className="transition hover:text-paper">
-              Paketi
+            <a href="#spil" className="transition hover:text-paper">
+              Špil
             </a>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
               18+
@@ -242,10 +248,10 @@ export function HomePage() {
                   3–12 igrača
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Star className="size-3.5 text-lime" /> 1000 pitanja
+                  <Star className="size-3.5 text-lime" /> 1000 karata
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Layers3 className="size-3.5 text-sky" /> 10 paketa
+                  <Layers3 className="size-3.5 text-sky" /> 500 nadopuna
                 </span>
               </div>
 
@@ -322,43 +328,74 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="paketi" className="container-px scroll-mt-24 pb-20">
+        <section id="spil" className="container-px scroll-mt-24 pb-20">
           <div className="relative overflow-hidden rounded-[32px] border border-line bg-ink-soft p-6 sm:p-10">
             <div
               aria-hidden
               className="absolute right-0 top-0 size-64 translate-x-1/3 -translate-y-1/3 rounded-full bg-grape/[0.08] blur-2xl"
             />
-            <div className="relative grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+            <div className="relative grid gap-10 lg:grid-cols-[0.94fr_1.06fr] lg:items-center">
               <div>
-                <p className="eyebrow">Teme</p>
+                <p className="eyebrow">Jedan špil</p>
                 <h2 className="display-lg mt-3 text-3xl text-balance sm:text-4xl">
-                  Tisuću pitanja. Nula sigurnih tema.
+                  500 nadopuna.
+                  <br />
+                  500 pitanja.
+                  <br />
+                  <span className="text-lime">Nula sigurnih tema.</span>
                 </h2>
-                <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-                  Od babe i rakije do svjetskih zvijezda, sporta i interneta. Sami birate
-                  koje pakete ubacujete u miks.
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
+                  Nema kategorija ni paketa. Svaka runda izvlači crnu kartu iz istog,
+                  zločesto izmiješanog špila. Pola karata traži da nešto upišeš u prazninu,
+                  a pola te pita ono što bi radije prešutio.
                 </p>
-                <div className="mt-6 flex items-center gap-2 text-[11px] font-medium text-muted">
-                  <BookOpen className="size-3.5 text-lime" />
-                  Odaberi pakete pri otvaranju sobe
+                <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-medium">
+                  <span className="rounded-full border border-line bg-ink px-3 py-1.5 text-muted">
+                    <b className="text-lime">500</b> s nadopunom
+                  </span>
+                  <span className="rounded-full border border-line bg-ink px-3 py-1.5 text-muted">
+                    <b className="text-sky">500</b> pitanja
+                  </span>
+                  <span className="rounded-full border border-line bg-ink px-3 py-1.5 text-muted">
+                    <b className="text-coral">18+</b> bez cenzure
+                  </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {PACKS.map((pack) => (
-                  <div
-                    key={pack.id}
-                    title={pack.description}
-                    className="flex items-center gap-2 rounded-2xl border border-line bg-ink px-3 py-3"
-                  >
-                    <span className="text-base" aria-hidden>
-                      {pack.emoji}
+              <div className="mx-auto w-full max-w-[460px] space-y-4">
+                <div className="rotate-[-1.5deg] rounded-[24px] bg-paper p-6 text-ink shadow-2xl">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-ink/5 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/55">
+                      S nadopunom
                     </span>
-                    <span className="truncate text-[12px] font-medium text-paper/85">
-                      {pack.name}
+                    <span className="text-base" aria-hidden>
+                      🃏
                     </span>
                   </div>
-                ))}
+                  <p className="mt-5 font-display text-[21px] font-bold leading-[1.15] tracking-[-0.035em] sm:text-[23px]">
+                    {renderCardText(SAMPLE_BLANK)}
+                  </p>
+                  <p className="mt-4 border-t border-ink/10 pt-3 text-[11px] leading-relaxed text-ink/50">
+                    Primjer odgovora:{' '}
+                    <span className="font-semibold text-ink/80">{SAMPLE_BLANK_ANSWER}</span>
+                  </p>
+                </div>
+                <div className="ml-auto w-[93%] rotate-[1.5deg] rounded-[22px] border border-line bg-ink-card p-5 shadow-2xl">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-coral">
+                      Pitanje
+                    </span>
+                    <span className="text-base" aria-hidden>
+                      🌶️
+                    </span>
+                  </div>
+                  <p className="mt-3 font-display text-[19px] font-bold leading-[1.2] tracking-[-0.03em]">
+                    {SAMPLE_DIRECT}
+                  </p>
+                  <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                    Primjer odgovora: „{SAMPLE_DIRECT_ANSWER}“
+                  </p>
+                </div>
               </div>
             </div>
           </div>

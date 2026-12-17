@@ -1,5 +1,7 @@
 import { Hash, Star } from 'lucide-react'
 import { PlayerAvatar } from '../Avatar'
+import { renderCardText } from '../CardText'
+import { SAMPLE_BLANK, SAMPLE_BLANK_ANSWER } from '../../data/samples'
 
 export function HeroArt() {
   return (
@@ -16,15 +18,15 @@ export function HeroArt() {
       <article className="relative z-10 w-[95%] rotate-[-2deg] rounded-[26px] bg-paper p-5 pb-9 text-ink shadow-[0_36px_80px_-30px_rgba(0,0,0,0.85)] sm:p-7 sm:pb-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/55">
-            <span aria-hidden>🎲</span> Sve po malo
+            <span aria-hidden>🃏</span> S nadopunom
           </span>
           <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/35">
             Runda 03
           </span>
         </div>
 
-        <p className="mt-6 font-display text-[25px] font-bold leading-[1.12] tracking-[-0.045em] text-balance sm:text-[30px]">
-          Koji je najgori izgovor za dolazak na posao u papučama?
+        <p className="mt-6 font-display text-[23px] font-bold leading-[1.14] tracking-[-0.043em] text-balance sm:text-[28px]">
+          {renderCardText(SAMPLE_BLANK)}
         </p>
 
         <div className="mt-6 flex items-center justify-between gap-3 border-t border-ink/10 pt-4">
@@ -52,7 +54,7 @@ export function HeroArt() {
           </span>
         </div>
         <p className="mt-2.5 text-[13.5px] font-semibold leading-snug sm:text-sm">
-          „Rekao sam da su mi papuče poslovna obuća.“
+          „{SAMPLE_BLANK_ANSWER}“
         </p>
         <div className="mt-3 flex items-center gap-2">
           <PlayerAvatar name="Ana" size="xs" />
@@ -64,7 +66,7 @@ export function HeroArt() {
 
       <div className="relative z-10 mt-3 w-[61%] rotate-[-3.5deg] rounded-[18px] border border-line bg-ink-card p-4 text-paper shadow-2xl">
         <p className="text-[11.5px] leading-snug text-paper/75">
-          „Baba me je naučila da je udobnost ispred karijere.“
+          „Cijeli profil posvećen bivšoj ženi.“
         </p>
         <div className="mt-2.5 flex items-center gap-2">
           <PlayerAvatar name="Miki" size="xs" muted />

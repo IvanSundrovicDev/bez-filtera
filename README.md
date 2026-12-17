@@ -1,25 +1,27 @@
 # Bez Filtera
 
-Društvena igra bez cenzure za **3–12 igrača**. Ekipa otvori privatnu sobu, podijeli pet znamenki i piše odgovore na apsurdna pitanja. Svake runde jedan igrač je sudac, ne piše odgovor i bira najsmješniji odgovor. Najsmješniji nosi bod.
+Društvena igra bez cenzure za **3–12 igrača**, u stilu Cards Against Humanity — samo što igrači sami pišu odgovore. Ekipa otvori privatnu sobu, podijeli pet znamenki i izvlači crne karte iz jednog zajedničkog špila. Svake runde jedan igrač je sudac, ne piše odgovor i bira najsmješniji odgovor. Najsmješniji nosi bod.
 
-> 18+ · vulgaran humor · bez filtera
+> 18+ · vulgaran i crn humor · bez filtera
 
 ## Značajke
 
-- **1000 pitanja** u hrvatskom jeziku, podijeljenih u **10 tematskih paketa**
+- **Jedan špil od 1000 crnih karata** u hrvatskom jeziku, bez kategorija i paketa:
+  - **500 karata s nadopunom** (`______`) — nešto, praznina, nešto
+  - **500 izravnih pitanja**
+  - većina sadržaja je 18+, bolesna i napisana tako da izvuče što kreativnije odgovore
 - privatne sobe s **5-znamenkastim kodom**
 - **3–12 igrača**, ime se pamti u lokalnoj pohrani preglednika
 - domaćin bira **broj rundi** (uključujući neograničeno) i **vrijeme po rundi**
-- odabir **paketa pitanja** pri otvaranju sobe
 - sudac se mijenja svake runde; odgovori su anonimni dok se ne proglasi pobjednik
 - rezultati runde, konačni poredak i ponovna igra u istoj sobi
 - optimizirano za **Supabase Free** i **Netlify Free**
 
 ## Kako igra radi
 
-1. Otvoriš sobu i odabereš runde, vrijeme i pakete pitanja.
+1. Otvoriš sobu i odabereš broj rundi i vrijeme za odgovor.
 2. Podijeliš kod od pet znamenki ekipi.
-3. Svi osim suca u zadanom vremenu pišu odgovor.
+3. Svi osim suca u zadanom vremenu pišu odgovor — upisuju što ide u prazninu ili odgovaraju na pitanje.
 4. Sudac bira najsmješniji odgovor i autor dobiva bod.
 5. Nakon zadnje runde pobjednik je igrač s najviše bodova.
 
@@ -61,9 +63,12 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_tvoj-kljuc
 
 U Supabase Dashboardu otvori **SQL Editor** i pokreni datoteke ovim redom:
 
-1. [`supabase/migrations/20261213000000_init.sql`](supabase/migrations/20261213000000_init.sql) — tablice, RLS, igra i sve RPC funkcije
+1. [`supabase/migrations/20261213000000_init.sql`](supabase/migrations/20261213000000_init.sql) — tablice, RLS i osnovne RPC funkcije
 2. [`supabase/migrations/20261213000100_realtime.sql`](supabase/migrations/20261213000100_realtime.sql) — Realtime Broadcast trigger
-3. [`supabase/seed.sql`](supabase/seed.sql) — 1000 pitanja
+3. [`supabase/migrations/20261217000000_single_deck.sql`](supabase/migrations/20261217000000_single_deck.sql) — prelazak na jedinstveni špil bez kategorija
+4. [`supabase/seed.sql`](supabase/seed.sql) — 1000 crnih karata
+
+> Ako si već prije pokrenuo prve dvije migracije i stari seed, dovoljno je pokrenuti treću migraciju i zatim novi `seed.sql`. Migracija sama uklanja stare kategorije iz baze, a seed briše stare karte i ubacuje novih 1000.
 
 Alternativa preko Supabase CLI-ja (ako ga koristiš, prvo pokreni `supabase init` u korijenu projekta):
 
@@ -77,6 +82,7 @@ psql "$SUPABASE_DB_URL" -f supabase/seed.sql
 
 ```sql
 select count(*) from public.questions; -- 1000
+select count(*) from public.questions where strpos(text, '______') > 0; -- 500
 ```
 
 ### 4. Pokreni
@@ -119,8 +125,10 @@ SPA rute (`/soba/12345`) rade zahvaljujući `_redirects` i Netlify redirectu na 
 src/
   components/            UI komponente (lobi, runda, suđenje, rezultati…)
   data/
-    packs.ts             definicije 10 paketa pitanja
-    questions/           izvor pitanja po paketima (.ts)
+    questions/
+      deck.ts            jedini izvor pitanja — 1000 crnih karata
+      index.ts           sastavlja QUESTIONS s ID-evima q-001…q-1000
+    samples.ts           primjeri za početnu stranicu
   hooks/
     useGameRoom.ts       dohvat sobe, Realtime i fallback polling
     useCountdown.ts      sinkronizirano odbrojavanje
@@ -133,28 +141,27 @@ src/
     RoomPage.tsx         cijela soba i faze igre
 
 supabase/
-  migrations/            SQL shema, igra i Realtime
-  seed.sql               generiranih 1000 pitanja
+  migrations/            SQL shema, igra, Realtime i single-deck migracija
+  seed.sql               generiranih 1000 karata
 
 scripts/
-  generate-seed.mjs      generira supabase/seed.sql iz src/data/questions
+  generate-seed.mjs      generira supabase/seed.sql iz deck.ts
   test-db.mjs            test igre na PGlite bazi
 ```
 
-## Uređivanje pitanja
+## Uređivanje špila
 
-Pitanja se nalaze u `src/data/questions/*.ts`, po jedan paket u svakoj datoteci:
+Sve karte se nalaze u jednoj datoteci: [`src/data/questions/deck.ts`](src/data/questions/deck.ts). Špil se izmjenjuje:
 
-- `mix.ts` — 120 (Sve po malo)
-- `slavni.ts` — 110 (Slavni i blesavi)
-- `sport.ts` — 100 (Sport i znoj)
-- `film.ts` — 100 (Film i serije)
-- `muzika.ts` — 90 (Glazba i spotovi)
-- `internet.ts` — 85 (Internet i tehnologija)
-- `veze.ts` — 115 (Veze i seks)
-- `balkan.ts` — 110 (Balkan i domaće)
-- `hrana.ts` — 80 (Hrana i piće)
-- `zivot.ts` — 90 (Odrasli život)
+- `q-001`, `q-003`, `q-005`… (neparni ID-evi) — karte **s nadopunom** koje sadrže `______`
+- `q-002`, `q-004`, `q-006`… (parni ID-evi) — **izravna pitanja** koja završavaju s `?`
+
+Pravila špila:
+
+- točno **1000** karata
+- točno **500** karata s nadopunom; svaka ima `______` s tekstom i prije i poslije praznine
+- točno **500** izravnih pitanja bez praznine, svako završava s `?`
+- svaka karta ima 10–240 znakova i nijedna se ne ponavlja
 
 Nakon izmjena generiraj novi seed i pokreni ga u Supabase SQL Editoru:
 
@@ -162,7 +169,7 @@ Nakon izmjena generiraj novi seed i pokreni ga u Supabase SQL Editoru:
 npm run seed
 ```
 
-> Pitanja koriste hrvatski jezik i ijekavicu. Pazi da nove rečenice zvuče prirodno na hrvatskom.
+> Karte koriste hrvatski jezik i ijekavicu. Pazi da nove rečenice zvuče prirodno na hrvatskom.
 
 ## Testiranje baze
 
@@ -170,9 +177,10 @@ npm run seed
 npm run test:db
 ```
 
-Test pokreće stvarnu SQL shemu i sve RPC funkcije na PGlite bazi (WASM PostgreSQL) te provjerava:
+Test pokreće stvarnu SQL shemu, sve migracije i RPC funkcije na PGlite bazi (WASM PostgreSQL) te provjerava:
 
-- stvaranje i pridruživanje sobi
+- 1000 karata, 500 s nadopunom i uklanjanje starih kolona za kategorije
+- stvaranje i pridruživanje sobi, peeking i postavke bez paketa
 - rotaciju sudca i tijek runde
 - skrivanje tuđih odgovora od igrača
 - glasanje suca, bodove i sljedeću rundu
@@ -190,6 +198,6 @@ Test pokreće stvarnu SQL shemu i sve RPC funkcije na PGlite bazi (WASM PostgreS
 
 ## Napomene
 
-- Sadržaj je namjerno vulgaran i predviđen za odrasle (18+).
+- Sadržaj je namjerno vulgaran, crn i predviđen za odrasle (18+).
 - Igra je rađena za privatne sobe i ekipe do 12 ljudi.
 - Ako mijenjaš broj rundi ili trajanje suđenja, uskladi `JUDGE_SECONDS` u `src/lib/types.ts` sa `interval '90 seconds'` u SQL funkcijama.

@@ -19,7 +19,6 @@ import { CodeDisplay } from '../Code'
 import { PlayerAvatar } from '../Avatar'
 import { SettingsPicker } from '../SettingsPicker'
 import { useToast } from '../Toast'
-import { PACKS } from '../../data/packs'
 import { copyText, shareRoom } from '../../lib/share'
 import { roundWord } from '../../lib/text'
 import type { CreateGameSettings, GameSnapshot } from '../../lib/types'
@@ -40,7 +39,6 @@ export function LobbyView({
   const serverSettings: CreateGameSettings = {
     roundLimit: snapshot.game.roundLimit,
     roundDuration: snapshot.game.roundDuration,
-    packs: snapshot.game.packs,
   }
   const serverKey = JSON.stringify(serverSettings)
   const [draft, setDraft] = useState<CreateGameSettings>(serverSettings)
@@ -311,8 +309,6 @@ export function LobbyView({
 }
 
 function ReadOnlySettings({ settings }: { settings: CreateGameSettings }) {
-  const packs = PACKS.filter((pack) => settings.packs.includes(pack.id))
-
   return (
     <div className="mt-5 space-y-5">
       <div>
@@ -326,18 +322,8 @@ function ReadOnlySettings({ settings }: { settings: CreateGameSettings }) {
         <p className="mt-1 text-sm font-medium">{settings.roundDuration} sekundi</p>
       </div>
       <div>
-        <p className="text-[10px] uppercase tracking-wider text-muted/60">Paketi</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {packs.map((pack) => (
-            <span
-              key={pack.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink-card px-2.5 py-1 text-[10.5px] text-muted"
-            >
-              <span aria-hidden>{pack.emoji}</span>
-              {pack.name}
-            </span>
-          ))}
-        </div>
+        <p className="text-[10px] uppercase tracking-wider text-muted/60">Špil</p>
+        <p className="mt-1 text-sm font-medium">1000 crnih karata · 18+</p>
       </div>
     </div>
   )

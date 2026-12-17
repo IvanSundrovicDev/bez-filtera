@@ -67,6 +67,11 @@ export function AnswerView({
               seconds={seconds}
               pending={pending === 'answer'}
               onSubmit={onSubmit}
+              placeholder={
+                question.text.includes('______')
+                  ? 'Upiši što ide u prazninu…'
+                  : 'Upiši odgovor koji ne bi rekao naglas…'
+              }
             />
           )}
 
@@ -99,11 +104,13 @@ function AnswerForm({
   seconds,
   pending,
   onSubmit,
+  placeholder,
 }: {
   draftKey: string
   seconds: number
   pending: boolean
   onSubmit: (text: string) => Promise<boolean>
+  placeholder: string
 }) {
   const [text, setText] = useState(() => {
     try {
@@ -161,7 +168,7 @@ function AnswerForm({
         rows={4}
         autoFocus
         disabled={pending || seconds <= 0}
-        placeholder="Upiši ono što bi radije zaboravio da si rekao…"
+        placeholder={placeholder}
         className="mt-3 min-h-[132px] w-full resize-none rounded-2xl border border-line bg-ink-card px-4 py-3.5 text-[15px] leading-relaxed text-paper placeholder:text-muted/45 focus:border-lime disabled:opacity-60"
       />
 

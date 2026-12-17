@@ -1,26 +1,5 @@
-export type PackId =
-  | 'mix'
-  | 'slavni'
-  | 'sport'
-  | 'film'
-  | 'muzika'
-  | 'internet'
-  | 'veze'
-  | 'balkan'
-  | 'hrana'
-  | 'zivot'
-
-export interface Pack {
-  id: PackId
-  name: string
-  emoji: string
-  description: string
-  accent: string
-}
-
 export interface Question {
   id: string
-  pack: PackId
   text: string
 }
 
@@ -43,7 +22,6 @@ export interface GameInfo {
   roundNumber: number
   roundLimit: number | null
   roundDuration: number
-  packs: PackId[]
   judgeId: string | null
   phaseEndsAt: string | null
   createdAt: string
@@ -88,7 +66,6 @@ export interface PeekInfo {
   playerCount: number
   roundLimit: number | null
   roundDuration: number
-  packs: PackId[]
   hostName: string
 }
 
@@ -102,7 +79,6 @@ export interface PlayerSession {
 export interface CreateGameSettings {
   roundLimit: number | null
   roundDuration: number
-  packs: PackId[]
 }
 
 export interface RpcSession {

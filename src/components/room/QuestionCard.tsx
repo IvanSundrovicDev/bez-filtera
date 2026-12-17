@@ -1,5 +1,4 @@
-import { PACK_BY_ID } from '../../data/packs'
-import type { PackId } from '../../lib/types'
+import { renderCardText } from '../CardText'
 
 export function QuestionCard({
   questionId,
@@ -12,7 +11,7 @@ export function QuestionCard({
   className?: string
   hint?: string
 }) {
-  const pack = PACK_BY_ID[questionId.split('-')[0] as PackId]
+  const isBlank = text.includes('______')
 
   return (
     <article
@@ -21,8 +20,8 @@ export function QuestionCard({
     >
       <div className="relative flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/50">
-          <span aria-hidden>{pack?.emoji ?? '🎲'}</span>
-          {pack?.name ?? 'Pitanje'}
+          <span aria-hidden>{isBlank ? '🃏' : '❓'}</span>
+          {isBlank ? 'S nadopunom' : 'Pitanje'}
         </span>
         <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-ink/35 sm:inline">
           {hint}
@@ -30,7 +29,7 @@ export function QuestionCard({
       </div>
 
       <p className="relative mt-6 font-display text-[25px] font-bold leading-[1.14] tracking-[-0.04em] text-balance sm:text-[32px] lg:text-[35px]">
-        {text}
+        {renderCardText(text)}
       </p>
 
       <div className="relative mt-6 flex items-center gap-2 border-t border-ink/10 pt-4 text-[10px] font-semibold uppercase tracking-[0.15em] text-ink/35">

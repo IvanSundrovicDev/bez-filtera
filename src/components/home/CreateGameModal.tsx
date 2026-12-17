@@ -54,7 +54,7 @@ export function CreateGameModal({
       onClose={onClose}
       eyebrow="Ti si domaćin"
       title="Napravi svoju sobu"
-      description="Odaberi tempo i teme. Kod od pet znamenki nastaje odmah — samo ga pošalji ekipi."
+      description="Odaberi broj rundi i vrijeme za odgovor. Kod od pet znamenki nastaje odmah — samo ga pošalji ekipi."
       maxWidth="lg"
       dismissible={!busy}
     >
@@ -74,9 +74,17 @@ export function CreateGameModal({
         <SettingsPicker value={settings} onChange={setSettings} disabled={busy} />
       </div>
 
+      <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-line bg-ink-card px-4 py-3 text-[11px] leading-relaxed text-muted">
+        <Sparkles className="mt-0.5 size-3.5 shrink-0 text-lime" />
+        <span>
+          <b className="font-semibold text-paper">Jedan špil, nula kategorija.</b>{' '}
+          1000 karata — 500 s nadopunom i 500 pitanja.
+        </span>
+      </div>
+
       {!isSupabaseConfigured ? (
         <p className="mt-5 rounded-2xl border border-coral/30 bg-coral/10 px-4 py-3 text-xs leading-relaxed text-coral">
-          Baza još nije povezana. Dodaj Supabase URL i anon ključ u okruženje pa osvježi
+          Baza još nije povezana. Dodaj Supabase URL i ključ u okruženje pa osvježi
           stranicu.
         </p>
       ) : null}
@@ -105,7 +113,7 @@ export function CreateGameModal({
 
       <p className="mt-4 flex items-center gap-1.5 text-[11px] text-muted/60">
         <Sparkles className="size-3.5 text-lime" />
-        Možeš promijeniti postavke u lobiju dok se ne skupi ekipa.
+        Runde i vrijeme možeš promijeniti u lobiju dok se ne skupi ekipa.
       </p>
     </Modal>
   )

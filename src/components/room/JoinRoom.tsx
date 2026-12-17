@@ -91,7 +91,6 @@ export function JoinRoom({
                     settings={{
                       roundLimit: peek.roundLimit,
                       roundDuration: peek.roundDuration,
-                      packs: peek.packs,
                     }}
                   />
                 </div>

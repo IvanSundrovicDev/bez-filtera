@@ -40,7 +40,6 @@ export function createGame(name: string, settings: CreateGameSettings): Promise<
     p_name: name,
     p_round_limit: settings.roundLimit,
     p_round_duration: settings.roundDuration,
-    p_packs: settings.packs,
   })
 }
 
@@ -70,7 +69,6 @@ export function updateSettings(
     p_token: token,
     p_round_limit: settings.roundLimit,
     p_round_duration: settings.roundDuration,
-    p_packs: settings.packs,
   })
 }
 

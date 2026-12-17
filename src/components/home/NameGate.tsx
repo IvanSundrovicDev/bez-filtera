@@ -1,6 +1,7 @@
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { SAMPLE_ANSWERS, SAMPLE_QUESTIONS } from '../../data/samples'
+import { SAMPLE_QUESTIONS } from '../../data/samples'
+import { renderCardText } from '../CardText'
 import { Button } from '../Button'
 import { Logo } from '../Logo'
 
@@ -64,23 +65,17 @@ export function NameGate({ onDone }: { onDone: (name: string) => void }) {
                   koji ga najviše slomi.
                 </p>
 
-                <div className="relative mt-12 max-w-sm">
+                <div className="mt-12 max-w-sm">
                   <div
                     key={questionIndex}
                     className="animate-fade-up rounded-[26px] bg-paper p-6 text-ink shadow-2xl"
                   >
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/45">
-                      Pitanje s kojim počinješ
+                      Karta s kojom počinješ
                     </p>
                     <p className="mt-3 font-display text-2xl font-bold leading-snug tracking-[-0.03em]">
-                      {SAMPLE_QUESTIONS[questionIndex]}
+                      {renderCardText(SAMPLE_QUESTIONS[questionIndex])}
                     </p>
-                  </div>
-                  <div
-                    className="absolute -bottom-7 -right-4 max-w-[240px] rotate-[-4deg] rounded-2xl bg-lime px-4 py-3 text-[13px] font-medium leading-snug text-ink shadow-xl"
-                    style={{ ['--tilt' as string]: '-4deg' }}
-                  >
-                    {SAMPLE_ANSWERS[questionIndex % SAMPLE_ANSWERS.length]}
                   </div>
                 </div>
               </div>

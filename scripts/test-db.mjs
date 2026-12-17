@@ -17,14 +17,30 @@ await db.exec(`
 for (const file of [
   'supabase/migrations/20261213000000_init.sql',
   'supabase/migrations/20261213000100_realtime.sql',
+  'supabase/migrations/20261217000000_single_deck.sql',
   'supabase/seed.sql',
 ]) {
   await db.exec(readFileSync(resolve(root, file), 'utf8'))
 }
 
-const totalQuestions = (await db.query('select count(*)::int n from public.questions')).rows[0].n
-console.log('questions:', totalQuestions)
-if (totalQuestions !== 1000) throw new Error('Expected 1000 questions')
+// Migracija na jedinstveni špil mora biti sigurna i za ponovno pokretanje.
+await db.exec(readFileSync(resolve(root, 'supabase/migrations/20261217000000_single_deck.sql'), 'utf8'))
+
+const questionStats = (
+  await db.query(
+    "select count(*)::int as total, count(*) filter (where strpos(text, '______') > 0)::int as blanks from public.questions",
+  )
+).rows[0]
+console.log('questions:', questionStats)
+if (questionStats.total !== 1000) throw new Error('Expected 1000 questions')
+if (questionStats.blanks !== 500) throw new Error('Expected 500 fill-in-the-blank cards')
+
+const leftoverColumns = (
+  await db.query(
+    "select count(*)::int as n from information_schema.columns where table_schema = 'public' and ((table_name = 'questions' and column_name = 'pack') or (table_name = 'games' and column_name = 'packs'))",
+  )
+).rows[0].n
+if (leftoverColumns !== 0) throw new Error('Pack columns should be removed')
 
 const q = async (sql, params = []) => (await db.query(sql, params)).rows
 const expectError = async (fn, label) => {
@@ -37,12 +53,7 @@ const expectError = async (fn, label) => {
   }
 }
 
-const created = (await q('select public.create_game($1,$2,$3,$4) s', [
-  'Ivan',
-  2,
-  60,
-  ['mix', 'veze', 'balkan'],
-]))[0].s
+const created = (await q('select public.create_game($1,$2,$3) s', ['Ivan', 2, 60]))[0].s
 console.log('create:', created)
 const code = created.code
 const hostToken = created.token
@@ -53,12 +64,15 @@ const p2 = await join('Ana')
 const p3 = await join('Marko')
 console.log('join:', p2.name, p3.name)
 
-console.log('peek:', (await q('select public.peek_game($1) s', [code]))[0].s)
+const peekInitial = (await q('select public.peek_game($1) s', [code]))[0].s
+console.log('peek:', peekInitial)
+if ('packs' in peekInitial) throw new Error('peek_game should not return packs')
 
 await expectError(() => q('select public.start_game($1,$2)', [code, p2.token]), 'non-host start')
 
 await q('select public.start_game($1,$2)', [code, hostToken])
 let state = (await q('select public.get_game_state($1,$2) s', [code, hostToken]))[0].s
+if ('packs' in state.game) throw new Error('get_game_state should not return packs')
 console.log('round1:', state.game.phase, state.game.roundNumber, state.question.text, 'judge', state.you.isJudge)
 const judge = state.players.find((p) => p.isJudge)
 const judgeSession = [hostToken, p2.token, p3.token][
@@ -133,9 +147,9 @@ state = (await q('select public.get_game_state($1,$2) s', [code, hostToken]))[0]
 console.log('rematch:', state.game.status, state.game.phase, state.players.length, state.players.map((p) => p.score))
 
 // settings + start requires 3
-await q('select public.update_settings($1,$2,$3,$4,$5)', [code, hostToken, null, 45, ['hrana']])
+await q('select public.update_settings($1,$2,$3,$4)', [code, hostToken, null, 45])
 state = (await q('select public.get_game_state($1,$2) s', [code, hostToken]))[0].s
-console.log('settings:', state.game.roundLimit, state.game.roundDuration, state.game.packs)
+console.log('settings:', state.game.roundLimit, state.game.roundDuration)
 
 // leave lobby non-host
 await q('select public.leave_game($1,$2)', [code, p3.token])
@@ -156,7 +170,7 @@ console.log('host left, new host:', state.players.find((p) => p.isHost)?.name, '
 // permissions: direktan pristup tablicama je zabranjen, RPC-ovi rade.
 await db.exec('set role anon')
 await expectError(() => q('select * from public.games'), 'anon direct select')
-const anonCreated = (await q('select public.create_game($1,$2,$3,$4) s', ['Anon', 5, 60, ['mix']]))[0].s
+const anonCreated = (await q('select public.create_game($1,$2,$3) s', ['Anon', 5, 60]))[0].s
 const anonState = (await q('select public.get_game_state($1,$2) s', [anonCreated.code, anonCreated.token]))[0].s
 console.log('anon RPC:', anonCreated.code, anonState.you.name, anonState.game.phase)
 if (anonState.you.name !== 'Anon') throw new Error('anon create/get failed')
