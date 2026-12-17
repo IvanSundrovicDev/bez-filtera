@@ -47,7 +47,7 @@ export const PACKS: Pack[] = [
     id: 'veze',
     name: 'Veze i seks',
     emoji: '🌶️',
-    description: 'Spojevi, bivši i obiteljski ručkovi.',
+    description: 'Prljava predigra, igračke za odrasle i stvari koje se ne govore naglas.',
     accent: 'coral',
   },
   {
